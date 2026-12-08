@@ -5,7 +5,6 @@
   const MONO_KEY = "pomoBunnyMonoTheme";
   const DARK_KEY = "pomoBunnyDarkMode";
   const YAY_UNTIL_KEY = "pomoBunnyYayUntil";
-  const VOLUME_KEY = "pomoBunnyNoiseVolume";
   const REDUCED_MOTION_KEY = "pomoBunnyReducedMotion";
   const HOLD_CANCEL_MS = 1200;
 
@@ -36,8 +35,6 @@
   const skipBtn = document.getElementById("skip-btn");
   const cancelBtn = document.getElementById("cancel-btn");
 
-  const soundBtn = document.getElementById("sound-toggle-btn");
-  const soundIconSvg = document.getElementById("sound-icon-svg");
   const floatBtn = document.getElementById("float-toggle-btn");
   const sunBtn = document.getElementById("sun-btn");
   const darkModeBtn = document.getElementById("dark-mode-btn");
@@ -48,7 +45,6 @@
   const shortBreakInput = document.getElementById("short-break-input");
   const longBreakInput = document.getElementById("long-break-input");
   const sessionsBeforeLongInput = document.getElementById("sessions-before-long-input");
-  const noiseVolumeInput = document.getElementById("noise-volume-input");
   const autoBreakCheck = document.getElementById("auto-break-check");
   const autoStartFocusCheck = document.getElementById("auto-start-focus-check");
   const monoThemeCheck = document.getElementById("mono-theme-check");
@@ -59,7 +55,6 @@
   const shortBreakVal = document.getElementById("short-break-val");
   const longBreakVal = document.getElementById("long-break-val");
   const sessionsBeforeLongVal = document.getElementById("sessions-before-long-val");
-  const noiseVolumeVal = document.getElementById("noise-volume-val");
 
   let state = {
     phase: "focus",
@@ -82,7 +77,6 @@
   let monoTheme = false;
   let darkMode = false;
   let yayUntil = 0;
-  let noiseVolume = 0.5;
   let reducedMotion = false;
   let displayInterval = null;
   let cancelHoldTimer = null;
@@ -95,7 +89,6 @@
     if (shortBreakVal) shortBreakVal.textContent = `${state.shortBreakMin}m`;
     if (longBreakVal) longBreakVal.textContent = `${state.longBreakMin}m`;
     if (sessionsBeforeLongVal) sessionsBeforeLongVal.textContent = `${state.sessionsBeforeLongBreak}`;
-    if (noiseVolumeVal) noiseVolumeVal.textContent = `${Math.round(noiseVolume * 100)}%`;
   }
 
   function initBunnyStack() {
@@ -598,7 +591,6 @@
     if (shortBreakInput) shortBreakInput.value = state.shortBreakMin;
     if (longBreakInput) longBreakInput.value = state.longBreakMin;
     if (sessionsBeforeLongInput) sessionsBeforeLongInput.value = state.sessionsBeforeLongBreak;
-    if (noiseVolumeInput) noiseVolumeInput.value = String(noiseVolume);
     if (autoBreakCheck) autoBreakCheck.checked = state.autoBreak;
     if (autoStartFocusCheck) autoStartFocusCheck.checked = state.autoStartFocus;
     if (monoThemeCheck) monoThemeCheck.checked = monoTheme;
@@ -648,43 +640,6 @@
   addTaskBtn?.addEventListener("click", () => {
     state.addingTask = true;
     renderTasks();
-  });
-
-  // Brown noise toggle via offscreen document
-  let voiceOn = false;
-
-  function renderSoundIcon() {
-    if (!soundIconSvg) return;
-    soundIconSvg.innerHTML = voiceOn
-      ? `<path d="M3.5 8H6.5L10.5 4.5V15.5L6.5 12H3.5V8Z" />
-         <path d="M13.8 7.6a3.5 3.5 0 0 1 0 4.8" />
-         <path d="M16.2 5.6a6.4 6.4 0 0 1 0 8.8" />`
-      : `<path d="M3.5 8H6.5L10.5 4.5V15.5L6.5 12H3.5V8Z" />
-         <path d="M13.5 7.5L17.5 12.5M17.5 7.5L13.5 12.5" />`;
-  }
-
-  soundBtn?.addEventListener("click", () => {
-    voiceOn = !voiceOn;
-    soundBtn.setAttribute("aria-pressed", String(voiceOn));
-    renderSoundIcon();
-    if (hasChromeRuntime) {
-      chrome.runtime.sendMessage({
-        type: voiceOn ? "START_BROWN_NOISE" : "STOP_BROWN_NOISE",
-        volume: noiseVolume
-      }).catch(() => {});
-    }
-  });
-
-  noiseVolumeInput?.addEventListener("input", () => {
-    const val = Math.max(0, Math.min(1, Number(noiseVolumeInput.value)));
-    noiseVolume = Number.isNaN(val) ? 0.5 : val;
-    syncSliderLabels();
-    if (hasChromeStorage) {
-      chrome.storage.local.set({ [VOLUME_KEY]: noiseVolume });
-    }
-    if (hasChromeRuntime && voiceOn) {
-      chrome.runtime.sendMessage({ type: "SET_BROWN_NOISE_VOLUME", volume: noiseVolume }).catch(() => {});
-    }
   });
 
   // Floating widget toggle
@@ -792,7 +747,6 @@
 
   if (hasChromeStorage) {
     chrome.storage.local.get(
-      [STORAGE_KEY, STATE_KEY, MONO_KEY, DARK_KEY, YAY_UNTIL_KEY, VOLUME_KEY, REDUCED_MOTION_KEY],
       (res) => {
         if (typeof res[STORAGE_KEY] === "boolean") {
           setFloatingOpen(res[STORAGE_KEY], false);
@@ -806,16 +760,12 @@
         if (typeof res[REDUCED_MOTION_KEY] === "boolean") {
           applyReducedMotion(res[REDUCED_MOTION_KEY], false);
         }
-        if (typeof res[VOLUME_KEY] === "number") {
-          noiseVolume = res[VOLUME_KEY];
-        }
         if (typeof res[YAY_UNTIL_KEY] === "number") {
           yayUntil = res[YAY_UNTIL_KEY];
         }
         if (res[STATE_KEY]) {
           state = { ...state, ...res[STATE_KEY], addingTask: false };
         }
-        renderSoundIcon();
         renderAll();
         ensureDisplayTicker();
       }
@@ -835,11 +785,6 @@
       if (changes[REDUCED_MOTION_KEY]) {
         applyReducedMotion(Boolean(changes[REDUCED_MOTION_KEY].newValue), false);
       }
-      if (changes[VOLUME_KEY] && typeof changes[VOLUME_KEY].newValue === "number") {
-        noiseVolume = changes[VOLUME_KEY].newValue;
-        if (noiseVolumeInput) noiseVolumeInput.value = String(noiseVolume);
-        syncSliderLabels();
-      }
       if (changes[YAY_UNTIL_KEY]) {
         yayUntil = Number(changes[YAY_UNTIL_KEY].newValue) || 0;
         updateBunnyImage();
@@ -850,7 +795,6 @@
       }
     });
   } else {
-    renderSoundIcon();
     renderAll();
     ensureDisplayTicker();
   }
