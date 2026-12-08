@@ -27,7 +27,6 @@
   const bunnyImg = document.getElementById("bunny-img");
   const mainTimerDisplay = document.getElementById("main-timer-display");
   const phaseLabel = document.getElementById("phase-label");
-  const cycleDots = document.getElementById("cycle-dots");
   const taskListEl = document.getElementById("task-list");
   const addTaskBtn = document.getElementById("add-task-btn");
 
@@ -435,16 +434,6 @@
     }
   }
 
-  function renderDots() {
-    if (!cycleDots) return;
-    const target = Math.max(1, Number(state.sessionsBeforeLongBreak) || 4);
-    const filledCount = Math.min(target, state.cycleSessionsDone || 0);
-    const dots = cycleDots.querySelectorAll(".dot");
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle("filled", idx < filledCount);
-    });
-  }
-
   function renderControls() {
     if (phaseLabel) {
       if (state.phase === "short") phaseLabel.textContent = "Short Break";
@@ -460,6 +449,11 @@
         startIcon.textContent = "▶";
         startText.textContent = state.phase === "focus" ? "Start Focus" : "Start Break";
       }
+    }
+
+    if (skipBtn) {
+      skipBtn.disabled = state.running;
+      skipBtn.classList.toggle("disabled-btn", state.running);
     }
 
     const fullSec = getPhaseDurationSec(state.phase);
@@ -597,7 +591,6 @@
 
   function renderAll() {
     syncTimerDisplay();
-    renderDots();
     renderControls();
     updateBunnyImage();
     renderTasks();
@@ -621,6 +614,7 @@
   });
 
   skipBtn?.addEventListener("click", () => {
+    if (state.running) return;
     if (hasChromeRuntime) {
       chrome.runtime.sendMessage({ type: "SKIP_PHASE" }).catch(() => {});
     }
@@ -769,7 +763,6 @@
     const sessionsBeforeLongBreak = Math.max(1, Math.min(8, Number(sessionsBeforeLongInput.value) || 4));
     saveStatePatch({ sessionsBeforeLongBreak });
     syncSliderLabels();
-    renderDots();
   });
 
   autoBreakCheck?.addEventListener("change", () => {
