@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomo Bunny</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card" aria-label="Pomo Bunny UI">
+    <svg class="card-border hand-svg" aria-hidden="true"></svg>
+
+    <div id="main-view" class="card-content">
+      <div class="bunny-wrap">
+        <img id="bunny-img" src="bunny.gif" alt="Pomo Bunny" class="bunny-gif" />
+      </div>
+
+      <div id="main-timer-display" class="timer-display" aria-label="25:00">25:00</div>
+
+      <div class="phase-row">
+        <span id="phase-label" class="phase-label">Focus</span>
+        <div id="cycle-dots" class="cycle-dots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+
+      <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+
+      <button type="button" id="add-task-btn" class="add-task-btn">
+        <span class="plus-sign" aria-hidden="true">+</span>
+        <span>Add task</span>
+      </button>
+
+      <div class="controls-row">
+        <button type="button" id="start-focus-btn" class="start-btn">
+          <svg class="hand-svg btn-sketch-svg" aria-hidden="true"></svg>
+          <span id="start-icon" class="play-triangle" aria-hidden="true">▷</span>
+          <span id="start-text">Start Focus</span>
+        </button>
+
+        <button type="button" id="skip-btn" class="circle-btn" aria-label="Skip">
+          <svg class="hand-svg circle-sketch-svg" aria-hidden="true"></svg>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M2.5 3.2v9.6l6.8-4.8-6.8-4.8zm8 0v9.6h2.2V3.2h-2.2z" />
+          </svg>
+        </button>
+
+        <button type="button" id="cancel-btn" class="circle-btn disabled-btn" aria-label="Hold to cancel" disabled>
+          <svg class="hand-svg circle-sketch-svg" aria-hidden="true"></svg>
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="bottom-divider" aria-hidden="true"></div>
+
+      <footer class="bottom-bar">
+        <div class="bottom-left">
+          <button type="button" id="sound-toggle-btn" class="icon-btn" aria-label="Toggle voice noise" aria-pressed="false">
+            <svg id="sound-icon-svg" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 8H6.5L10.5 4.5V15.5L6.5 12H3.5V8Z" />
+              <path d="M13.5 7.5L17.5 12.5M17.5 7.5L13.5 12.5" />
+            </svg>
+          </button>
+
+          <button type="button" id="float-toggle-btn" class="icon-btn" aria-label="Toggle floating widget" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="13" height="11" rx="2.5" />
+            </svg>
+          </button>
+
+          <button type="button" id="sun-btn" class="icon-btn" aria-label="Toggle simple theme" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="2.8" />
+              <path d="M10 3v1.6M10 15.4V17M3 10h1.6M15.4 10H17M5.1 5.1l1.1 1.1M13.8 13.8l1.1 1.1M14.9 5.1l-1.1 1.1M6.2 13.8l-1.1 1.1" />
+            </svg>
+          </button>
+
+          <button type="button" id="dark-mode-btn" class="icon-btn" aria-label="Toggle dark mode" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.2 12.4A6.5 6.5 0 0 1 7.6 3.8a6.6 6.6 0 1 0 8.6 8.6Z" />
+            </svg>
+          </button>
+        </div>
+
+        <span class="vertical-divider" aria-hidden="true"></span>
+
+        <button type="button" id="settings-open-btn" class="icon-btn" aria-label="Open settings">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.5v6" />
+            <path d="M5.8 6.2a6.2 6.2 0 1 0 8.4 0" />
+          </svg>
+        </button>
+      </footer>
+    </div>
+
+    <div id="settings-view" class="card-content settings-view" hidden>
+      <div class="settings-top">
+        <button type="button" id="settings-back-btn" class="icon-btn" aria-label="Back to timer">←</button>
+        <h1 class="settings-title">Settings</h1>
+      </div>
+
+      <label class="settings-item">
+        <span>Focus minutes</span>
+        <span class="slider-wrap">
+          <input type="range" id="focus-min-input" min="1" max="120" value="25" />
+          <span id="focus-min-val" class="slider-val">25m</span>
+        </span>
+      </label>
+
+      <label class="settings-item">
+        <span>Short break minutes</span>
+        <span class="slider-wrap">
+          <input type="range" id="short-break-input" min="1" max="30" value="5" />
+          <span id="short-break-val" class="slider-val">5m</span>
+        </span>
+      </label>
+
+      <label class="settings-item">
+        <span>Long break minutes</span>
+        <span class="slider-wrap">
+          <input type="range" id="long-break-input" min="1" max="60" value="15" />
+          <span id="long-break-val" class="slider-val">15m</span>
+        </span>
+      </label>
+
+      <label class="settings-item">
+        <span>Sessions before long break</span>
+        <span class="slider-wrap">
+          <input type="range" id="sessions-before-long-input" min="1" max="8" value="4" />
+          <span id="sessions-before-long-val" class="slider-val">4</span>
+        </span>
+      </label>
+
+      <label class="settings-item">
+        <span>Noise volume</span>
+        <span class="slider-wrap">
+          <input type="range" id="noise-volume-input" min="0" max="1" step="0.05" value="0.5" />
+          <span id="noise-volume-val" class="slider-val">50%</span>
+        </span>
+      </label>
+
+      <label class="settings-check">
+        <input type="checkbox" id="auto-break-check" />
+        <span>Start breaks automatically</span>
+      </label>
+      <label class="settings-check">
+        <input type="checkbox" id="auto-start-focus-check" />
+        <span>Start focus automatically</span>
+      </label>
+      <label class="settings-check">
+        <input type="checkbox" id="mono-theme-check" />
+        <span>Simple theme (#404040)</span>
+      </label>
+      <label class="settings-check">
+        <input type="checkbox" id="dark-mode-check" />
+        <span>Dark mode</span>
+      </label>
+      <label class="settings-check">
+        <input type="checkbox" id="reduced-motion-check" />
+        <span>Reduced motion (static frame)</span>
+      </label>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
