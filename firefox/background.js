@@ -5,7 +5,6 @@ const TIMER_KEY = "pomoBunnyTimerText";
 const MONO_KEY = "pomoBunnyMonoTheme";
 const DARK_KEY = "pomoBunnyDarkMode";
 const YAY_UNTIL_KEY = "pomoBunnyYayUntil";
-const VOLUME_KEY = "pomoBunnyNoiseVolume";
 const REDUCED_MOTION_KEY = "pomoBunnyReducedMotion";
 const YAY_DURATION_MS = 4000;
 
@@ -52,36 +51,6 @@ async function syncAlarmForState(st) {
   if (st.running && st.endTime && st.endTime > Date.now()) {
     chrome.alarms.create(ALARM_NAME, { when: st.endTime });
   }
-}
-
-async function ensureOffscreenDocument() {
-  if (!chrome.offscreen || !chrome.offscreen.createDocument) return;
-  const offscreenUrl = chrome.runtime.getURL("offscreen.html");
-  if ("getContexts" in chrome.runtime) {
-    const contexts = await chrome.runtime.getContexts({
-      contextTypes: ["OFFSCREEN_DOCUMENT"],
-      documentUrls: [offscreenUrl]
-    });
-    if (contexts.length > 0) return;
-  }
-  try {
-    await chrome.offscreen.createDocument({
-      url: "offscreen.html",
-      reasons: ["AUDIO_PLAYBACK"],
-      justification: "Play cheerful brown noise when a Pomodoro session finishes"
-    });
-  } catch (err) {
-    if (!String(err?.message || "").includes("Only a single offscreen")) {
-      console.warn("Offscreen document error:", err);
-    }
-  }
-}
-
-async function triggerCheerfulSound() {
-  const res = await chrome.storage.local.get([VOLUME_KEY]);
-  const volume = typeof res[VOLUME_KEY] === "number" ? res[VOLUME_KEY] : 0.5;
-  await ensureOffscreenDocument();
-  chrome.runtime.sendMessage({ type: "PLAY_CHEERFUL_BROWN_NOISE", volume }).catch(() => {});
 }
 
 function showSessionNotification(finishedPhase, nextPhase) {
@@ -153,7 +122,6 @@ async function handleSessionCompleted(st) {
   });
   await syncAlarmForState(st);
   showSessionNotification(finishedPhase, st.phase);
-  await triggerCheerfulSound();
 }
 
 async function reconcileState() {
@@ -178,7 +146,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     MONO_KEY,
     DARK_KEY,
     STORAGE_KEY,
-    VOLUME_KEY,
     REDUCED_MOTION_KEY
   ]);
 
@@ -190,7 +157,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   if (typeof existing[MONO_KEY] !== "boolean") initPayload[MONO_KEY] = false;
   if (typeof existing[DARK_KEY] !== "boolean") initPayload[DARK_KEY] = false;
   if (typeof existing[STORAGE_KEY] !== "boolean") initPayload[STORAGE_KEY] = false;
-  if (typeof existing[VOLUME_KEY] !== "number") initPayload[VOLUME_KEY] = 0.5;
   if (typeof existing[REDUCED_MOTION_KEY] !== "boolean") initPayload[REDUCED_MOTION_KEY] = false;
 
   if (Object.keys(initPayload).length > 0) {
